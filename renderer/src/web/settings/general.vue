@@ -1,5 +1,11 @@
 <template>
   <div class="max-w-md p-2">
+    <ui-checkbox class="mb-1" v-model="followGame">{{
+      t(":follow_game")
+    }}</ui-checkbox>
+    <div class="italic text-gray-500 mb-4">
+      {{ t(":follow_game_hint") }}
+    </div>
     <div class="mb-4">
       <div class="mb-1 flex-1">{{ t(":language") }}</div>
       <select v-model="language" class="w-24 rounded bg-gray-700 p-1">
@@ -31,6 +37,9 @@
         <ui-radio v-model="realm" value="pc-garena">{{
           t("Hotcool")
         }}</ui-radio>
+        <ui-radio v-model="realm" value="pc-tencent">{{
+          t("realm_tencent")
+        }}</ui-radio>
       </div>
     </div>
     <div class="mb-4">
@@ -51,7 +60,7 @@
       <input
         v-model.trim="clientLog"
         class="block w-full rounded bg-gray-900 px-1 font-sans"
-        placeholder="...?/Grinding Gear Games/Path of Exile 2/logs/Client.txt"
+        :placeholder="t(':auto_detect')"
       />
     </div>
     <div class="mb-4">
@@ -59,7 +68,7 @@
       <input
         v-model.trim="gameConfig"
         class="block w-full rounded bg-gray-900 px-1 font-sans"
-        placeholder="...?/My Games/Path of Exile 2/poe2_production_Config.ini"
+        :placeholder="t(':auto_detect')"
       />
     </div>
     <hr class="mx-8 mb-4 border-gray-700" />
@@ -102,6 +111,7 @@
       </div>
       <input
         v-model="windowTitle"
+        :placeholder="t(':auto_detect')"
         class="font-poe mb-1 block w-full rounded bg-gray-900 px-1"
       />
     </div>
@@ -235,6 +245,7 @@ export default defineComponent({
       }),
 
       realm: configModelValue(() => props.config, "realm"),
+      followGame: configModelValue(() => props.config, "followGame"),
       restoreClipboard: configModelValue(
         () => props.config,
         "restoreClipboard",
