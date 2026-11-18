@@ -8,6 +8,7 @@ import type { ItemCheckWidget } from "./item-check/widget";
 import type { ItemSearchWidget } from "./item-search/widget";
 import { registry as widgetRegistry } from "./overlay/widget-registry.js";
 import { LibraryWidget } from "./library/widget";
+import type { AssistantEvalWidget } from "./assistant/widget";
 
 const _config = shallowRef<Config | null>(null);
 let _lastSavedConfig: Config | null = null;
@@ -148,7 +149,9 @@ export interface Config {
   language:
     "en" | "ru" | "cmn-Hant" | "ko" | "ja" | "de" | "es" | "pt" | "fr" | "th";
   preferredTradeSite: "default" | "www";
-  realm: "pc-ggg" | "pc-garena";
+  realm: "pc-ggg" | "pc-garena" | "pc-tencent";
+  // Language and realm follow the running game client.
+  followGame: boolean;
   widgets: widget.Widget[];
   fontSize: number;
   showAttachNotification: boolean;
@@ -202,13 +205,14 @@ export const defaultConfig = (): Config => ({
   ],
   clientLog: null,
   gameConfig: null,
-  windowTitle: "Path of Exile 2",
+  windowTitle: "",
   logKeys: false,
   accountName: "",
   stashScroll: true,
   language: "en",
   preferredTradeSite: "default",
   realm: "pc-ggg",
+  followGame: true,
   fontSize: 16,
   widgets: widgetRegistry.widgets.reduce<widget.Widget[]>(
     (widgets, { widget }) => {
@@ -693,11 +697,15 @@ function upgradeConfig(_config: Config): Config {
   }
 
   if (config.configVersion < 36) {
-    // NOTE: v0.16.8? || poe1.0.0 (pre-release)
-    const itemCheck = config.widgets.find(
-      (w) => w.wmType === "item-check",
-    ) as ItemCheckWidget;
-    itemCheck.filterBladeKey = null;
+    // PoE2 assistant: game detection and item evaluation
+    if (config.windowTitle === "Path of Exile 2") {
+      config.windowTitle = "";
+    }
+    config.followGame = true;
+    config.widgets.push({
+      ...defaultConfig().widgets.find((w) => w.wmType === "assistant-eval")!,
+      wmId: Math.max(0, ...config.widgets.map((_) => _.wmId)) + 1,
+    });
 
     config.configVersion = 36;
   }
@@ -769,6 +777,13 @@ function getConfigForHost(): HostConfig {
     actions.push({
       shortcut: itemCheck.hotkey,
       action: { type: "copy-item", target: "item-check", focusOverlay: true },
+    });
+  }
+  const assistantEval = AppConfig("assistant-eval") as AssistantEvalWidget;
+  if (assistantEval.hotkey) {
+    actions.push({
+      shortcut: assistantEval.hotkey,
+      action: { type: "copy-item", target: "assistant-eval", focusOverlay: true },
     });
   }
   const library = AppConfig("library") as LibraryWidget;
