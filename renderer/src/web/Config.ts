@@ -163,7 +163,7 @@ export interface Config {
 }
 
 export const defaultConfig = (): Config => ({
-  configVersion: 37,
+  configVersion: 38,
   overlayKey: "Shift + Space",
   overlayBackground: "rgba(129, 139, 149, 0.15)",
   overlayBackgroundClose: true,
@@ -711,13 +711,29 @@ function upgradeConfig(_config: Config): Config {
   }
 
   if (config.configVersion < 37) {
-    // NOTE: v0.16.8? || poe1.0.0 (pre-release)
-    const itemCheck = config.widgets.find(
-      (w) => w.wmType === "price-check",
-    ) as widget.PriceCheckWidget;
-    itemCheck.showItemCheck = true;
+    // PoE2 assistant: evaluate items copied in the in-game market
+    const assistantEval = config.widgets.find(
+      (w) => w.wmType === "assistant-eval",
+    ) as AssistantEvalWidget | undefined;
+    if (assistantEval) {
+      assistantEval.clipboardHotkey ??= "Ctrl + Shift + V";
+      assistantEval.watchClipboard ??= true;
+    }
 
     config.configVersion = 37;
+  }
+
+  if (config.configVersion < 38) {
+    // Upstream v1.0.102 numbers this step 37, which the PoE2 assistant already used: show the
+    // item check in the price check window.
+    const priceCheck = config.widgets.find(
+      (w) => w.wmType === "price-check",
+    ) as widget.PriceCheckWidget | undefined;
+    if (priceCheck && priceCheck.showItemCheck === undefined) {
+      priceCheck.showItemCheck = true;
+    }
+
+    config.configVersion = 38;
   }
 
   /* eslint-enable */
@@ -796,6 +812,16 @@ function getConfigForHost(): HostConfig {
       shortcut: assistantEval.hotkey,
       action: {
         type: "copy-item",
+        target: "assistant-eval",
+        focusOverlay: true,
+      },
+    });
+  }
+  if (assistantEval.clipboardHotkey) {
+    actions.push({
+      shortcut: assistantEval.clipboardHotkey,
+      action: {
+        type: "clipboard-item",
         target: "assistant-eval",
         focusOverlay: true,
       },
@@ -892,5 +918,6 @@ function getConfigForHost(): HostConfig {
     libraryOutputPath: library.libraryOutputPath,
     initialDelay: priceCheck.initialDelay,
     hideOverlayOnBlur: config.hideOverlayOnBlur,
+    assistantWatchClipboard: assistantEval.watchClipboard,
   };
 }
