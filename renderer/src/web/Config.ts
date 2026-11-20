@@ -193,7 +193,7 @@ export interface Config {
 }
 
 export const defaultConfig = (): Config => ({
-  configVersion: 39,
+  configVersion: 40,
   overlayKey: "Shift + Space",
   overlayBackground: "rgba(129, 139, 149, 0.15)",
   overlayBackgroundClose: true,
@@ -766,6 +766,21 @@ function upgradeConfig(_config: Config): Config {
   }
 
   if (config.configVersion < 39) {
+    // PoE2 assistant: value for money in the evaluation overlay (M08b)
+    const assistantEval = config.widgets.find(
+      (w) => w.wmType === "assistant-eval",
+    ) as AssistantEvalWidget | undefined;
+    if (assistantEval) {
+      assistantEval.valueCurrency ??= "divine";
+      assistantEval.tencentExaltedPerDivine ??= 0;
+      assistantEval.tencentChaosPerDivine ??= 0;
+      assistantEval.tencentDivinePerMirror ??= 0;
+    }
+
+    config.configVersion = 39;
+  }
+
+  if (config.configVersion < 40) {
     // Upstream v1.0.102 numbers this step 37, which the PoE2 assistant already used: show the
     // item check in the price check window.
     const priceCheck = config.widgets.find(
@@ -775,7 +790,7 @@ function upgradeConfig(_config: Config): Config {
       priceCheck.showItemCheck = true;
     }
 
-    config.configVersion = 39;
+    config.configVersion = 40;
   }
 
   /* eslint-enable */
