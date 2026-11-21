@@ -6,9 +6,12 @@
 // DPS % and effective life gain of the selected slot are divided by it.
 //
 // Exchange rates are values in Divine Orbs per unit: poe.ninja on the
-// international server, the rates typed in the settings on Tencent.
+// international server; on Tencent poecurrency.top (M08), and the rates typed
+// in the settings while those are missing or older than a day.
 
 import { TRADE_CURRENCIES, type TradeCurrency } from "./trade-currency";
+import type { TencentAutoRates } from "@ipc/types";
+import { freshRates } from "@ipc/tencent-rates";
 import type { EvalResult, EvalSlot } from "./eval-result";
 import {
   type Gains,
@@ -63,15 +66,22 @@ export interface Price {
 export type DivineRates = (currency: string) => number | undefined;
 
 // Rates typed in the settings for the Tencent server ("1 神圣石 = N 崇高石"
-// and so on); 0 means not filled in.
+// and so on); 0 means not filled in. They back up poecurrency.top's rates.
 export interface TencentRateSettings {
   tencentExaltedPerDivine: number;
   tencentChaosPerDivine: number;
   tencentDivinePerMirror: number;
 }
 
-export function tencentRates(s: TencentRateSettings): DivineRates {
+export function tencentRates(
+  s: TencentRateSettings,
+  auto: TencentAutoRates | null = null,
+  nowMs = Date.now(),
+): DivineRates {
+  const fetched = freshRates(auto, nowMs)?.divines;
   return (currency) => {
+    const value = fetched?.[currency];
+    if (typeof value === "number" && value > 0) return value;
     switch (currency) {
       case "divine":
         return 1;
@@ -90,6 +100,18 @@ export function tencentRates(s: TencentRateSettings): DivineRates {
     }
     return undefined;
   };
+}
+
+// "poecurrency.top 11-21 10:00" while its rates are used, otherwise "".
+export function tencentRateNote(
+  auto: TencentAutoRates | null,
+  nowMs = Date.now(),
+): string {
+  const fresh = freshRates(auto, nowMs);
+  if (!fresh) return "";
+  // Data time in Beijing time.
+  const t = new Date((fresh.updated + 8 * 3600) * 1000).toISOString();
+  return `${fresh.source} ${t.slice(5, 10)} ${t.slice(11, 16)}`;
 }
 
 export type PriceInBase =

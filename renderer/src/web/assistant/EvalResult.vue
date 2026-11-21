@@ -119,6 +119,7 @@
           {{ currencyName(value.price.currency) }} 约合
           {{ amountLabel(value.inBase!.ok ? value.inBase!.value : 0) }}
           {{ currencyName(base) }}
+          <template v-if="rateNote">（{{ rateNote }}）</template>
         </div>
       </div>
 
@@ -244,6 +245,8 @@ const props = defineProps<{
   realm: string;
   // Why the price cannot be converted (value.inBase not ok).
   missingRate: string;
+  // Source of the Tencent rates (M08), "" on the international server.
+  rateNote?: string;
 }>();
 
 const emit = defineEmits<{

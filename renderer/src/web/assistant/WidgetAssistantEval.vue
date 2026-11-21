@@ -40,6 +40,7 @@
             :base="base"
             :realm="realm"
             :missing-rate="missingRate(state.entry)"
+            :rate-note="rateNote"
             @update:slot="state.entry.slot = $event"
             @update:amount-text="state.entry.amountText = $event"
             @update:currency="setCurrency(state.entry, $event)"
@@ -116,8 +117,10 @@ import {
   currencyById,
   currencyName,
   entryValue,
+  tencentRateNote,
   tencentRates,
 } from "./price-value";
+import { tencentAutoRates } from "./tencent-auto-rates";
 import { WEB_PREVIEW_RESEND_MS, webPreviewParams } from "./web-preview";
 
 const props = defineProps<{
@@ -224,7 +227,8 @@ const ninjaRates = computed<DivineRates | null>(() => {
 
 // Value of one unit in Divine Orbs.
 const rates = computed<DivineRates>(() => {
-  if (realm.value === "pc-tencent") return tencentRates(props.config);
+  if (realm.value === "pc-tencent")
+    return tencentRates(props.config, tencentAutoRates.value);
   return ninjaRates.value ?? ((id) => (id === "divine" ? 1 : undefined));
 });
 
@@ -239,7 +243,7 @@ function syncWebPreview(again = false) {
   const params = webPreviewParams(
     props.config,
     ninjaRates.value,
-    tencentRates(props.config),
+    tencentRates(props.config, tencentAutoRates.value),
   );
   const text = JSON.stringify(params);
   if (!again && text === webPreviewSent) return;
@@ -265,6 +269,7 @@ watch(
     props.config.tencentExaltedPerDivine,
     props.config.tencentChaosPerDivine,
     props.config.tencentDivinePerMirror,
+    tencentAutoRates.value,
     ninja.xchgRate.value,
   ],
   () => syncWebPreview(),
@@ -292,10 +297,20 @@ function missingRate(entry: Entry): string {
       ? "正在获取 poe.ninja 汇率…"
       : `poe.ninja 没有${name}的价格`;
   }
+  if (tencentRateNote(tencentAutoRates.value)) {
+    return `poecurrency.top 没有${name}的价格`;
+  }
   return ["exalted", "chaos", "mirror"].includes(v.inBase.missing)
-    ? `未填写${name}的汇率：请在 PoB 选项“游戏内助手”里填写`
-    : `腾讯服暂时只能换算崇高石、神圣石、混沌石和卡兰德的魔镜`;
+    ? `没有${name}的汇率：poecurrency.top 暂未取到，可在 PoB 选项“游戏内助手”里填写后备汇率`
+    : `poecurrency.top 暂未取到汇率；手填汇率只能换算崇高石、神圣石、混沌石和卡兰德的魔镜`;
 }
+
+// Where the Tencent rates come from, after the conversion line.
+const rateNote = computed(() =>
+  realm.value === "pc-tencent"
+    ? tencentRateNote(tencentAutoRates.value) || "手填汇率"
+    : "",
+);
 
 const LAST_CURRENCY_KEY = "poe2-assistant.price-currency";
 function lastCurrency(): string {

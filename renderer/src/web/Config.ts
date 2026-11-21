@@ -1007,5 +1007,6 @@ function getConfigForHost(): HostConfig {
     hideOverlayOnBlur: config.hideOverlayOnBlur,
     assistantWatchClipboard: assistantEval.watchClipboard,
     realm: config.realm,
+    leagueId: config.leagueId ?? "",
   };
 }

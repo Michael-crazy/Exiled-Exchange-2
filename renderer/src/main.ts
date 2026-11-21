@@ -10,6 +10,7 @@ import {
 } from "./web/Config";
 import { Host } from "./web/background/IPC";
 import { initGameInfo } from "./web/background/GameInfo";
+import { initTencentRates } from "./web/assistant/tencent-auto-rates";
 (async function () {
   await initConfig();
   const i18nPlugin = await I18n.init(uiLanguage());
@@ -17,6 +18,7 @@ import { initGameInfo } from "./web/background/GameInfo";
   await Host.init();
   saveUpgradedConfig();
   initGameInfo();
+  initTencentRates();
 
   watch(
     () => AppConfig().language,
