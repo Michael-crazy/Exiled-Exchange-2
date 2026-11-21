@@ -165,6 +165,25 @@ describe("fetching and the cache (M08)", () => {
     expect(r.error).toBeUndefined();
   });
 
+  it("takes the current season when the league's has no recent prices", async () => {
+    // Live answer on 2026-11-21: RunesofAldur's prices ended on 2026-09-12.
+    const old = JSON.parse(
+      JSON.stringify(SUMMARY).replaceAll("2026-11-21", "2026-09-12"),
+    );
+    const { calls, deps: d } = deps([SEASONS, old, SUMMARY]);
+    const r = await refreshRates(null, "奥杜尔秘符", d);
+    expect(calls.map((c) => c.url)).toEqual([
+      "https://poecurrency.top/api/season_list?version=poe2",
+      `${SUMMARY_URL}&season=RunesofAldur`,
+      SUMMARY_URL,
+    ]);
+    expect(r).toMatchObject({
+      season: "0.5.5",
+      seasonMatched: false,
+      updated: UPDATED,
+    });
+  });
+
   it("retries once, then keeps the previous rates", async () => {
     const retried = deps([new Error("timeout"), SEASONS, SUMMARY]);
     const ok = await refreshRates(null, "奥杜尔秘符", retried.deps);
