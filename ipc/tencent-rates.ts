@@ -189,14 +189,32 @@ export async function refreshRates(
         summaryUrl(choice),
         SUMMARY_TIMEOUT_MS,
       );
-      const parsed = parseSummary(summary, deps.currencies);
+      let parsed = parseSummary(summary, deps.currencies);
+      let { season, matched } = choice;
+      // poecurrency.top keeps old seasons (RunesofAldur stopped on
+      // 2026-09-12 while 奥杜尔秘符 is still listed on the Tencent site):
+      // without recent prices for the league, take the current season's.
+      if (
+        choice.param &&
+        (!parsed || deps.nowMs() - parsed.updated * 1000 > MAX_AGE_MS)
+      ) {
+        const current = parseSummary(
+          await deps.getJson(SUMMARY_URL, SUMMARY_TIMEOUT_MS),
+          deps.currencies,
+        );
+        if (current) {
+          parsed = current;
+          season = pickSeason(seasons, null).season;
+          matched = false;
+        }
+      }
       if (!parsed) throw new Error(`${SOURCE}: no Divine Orb price`);
       return {
         protocol: PROTOCOL,
         source: SOURCE,
         league,
-        season: choice.season,
-        seasonMatched: choice.matched,
+        season,
+        seasonMatched: matched,
         ...parsed,
         attempted,
       };
