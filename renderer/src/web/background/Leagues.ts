@@ -1,6 +1,6 @@
 import { computed, shallowRef, readonly } from "vue";
 import { createGlobalState } from "@vueuse/core";
-import { AppConfig, poeWebApi } from "@/web/Config";
+import { AppConfig, poeWebApi, pushHostConfig } from "@/web/Config";
 import { Host } from "./IPC";
 
 // pc-ggg, pc-garena
@@ -28,7 +28,14 @@ export const useLeagues = createGlobalState(() => {
       return tradeLeagues.value.length ? AppConfig().leagueId : undefined;
     },
     set(id) {
+      if (AppConfig().leagueId === id) return;
       AppConfig().leagueId = id;
+      // The Tencent rates (M08) are fetched for the league's season.
+      try {
+        pushHostConfig();
+      } catch {
+        // Not connected yet: the overlay sends its host config when it opens.
+      }
     },
   });
 

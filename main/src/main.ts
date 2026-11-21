@@ -25,6 +25,7 @@ import { PobTrade } from "./PobTrade";
 import { TradeWindow } from "./TradeWindow";
 import { followPathOfBuilding } from "./PathOfBuildingParent";
 import { PobSettingsBridge } from "./host-files/PobSettingsBridge";
+import { TencentRates } from "./TencentRates";
 import type { HostConfig } from "../../ipc/types";
 
 // The server in the saved config, for when no renderer has sent its host
@@ -101,6 +102,8 @@ let tray: AppTray;
     followPathOfBuilding(logger);
     const pobSettings = new PobSettingsBridge(eventPipe, logger);
     const tencentLogin = new TencentLogin(eventPipe, logger);
+    // eslint-disable-next-line no-new
+    new TencentRates(eventPipe, logger);
     // The server the renderer works with (settings, or the running game).
     let currentRealm: string | null = null;
     const tradeWindow = new TradeWindow(

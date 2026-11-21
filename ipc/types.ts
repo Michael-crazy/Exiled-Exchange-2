@@ -18,6 +18,8 @@ export interface HostConfig {
   assistantWatchClipboard: boolean;
   // PoE2 assistant M09b: which trade site the assistant's trade window opens.
   realm: string;
+  // PoE2 assistant M08: the league, for the season of the Tencent rates.
+  leagueId: string;
 }
 
 export interface ShortcutAction {
@@ -102,6 +104,7 @@ export type IpcEvent =
   // events used by any type of Client:
   | IpcSaveConfig
   | IpcUpdaterState
+  | IpcTencentRates
   | IpcGameLog
   | IpcClientIsActive
   | IpcLogEntry
@@ -325,6 +328,27 @@ type IpcTencentLoginState = Event<
     state: "closed" | "refreshed" | "logged-out" | "logged-in" | "expired";
   }
 >;
+
+// Tencent exchange rates from poecurrency.top (M08), as saved in
+// apt-data/tencent-rates.json (PoB reads the same file).
+export interface TencentAutoRates {
+  protocol: "tencent-rates/1";
+  source: string;
+  // Our Tencent league and the poecurrency.top season the rates are for;
+  // seasonMatched false: no season matched the league, the current one used.
+  league: string | null;
+  season: string | null;
+  seasonMatched: boolean;
+  // Trade id -> value of 1 unit in Divine Orbs; empty before the first fetch.
+  divines: Record<string, number>;
+  // Data time of the rates and time of the last fetch (Unix seconds).
+  updated: number;
+  attempted: number;
+  // The last fetch failed (the rates are older ones).
+  error?: string;
+}
+
+type IpcTencentRates = Event<"MAIN->CLIENT::tencent-rates", TencentAutoRates>;
 
 type IpcUpdaterState = Event<"MAIN->CLIENT::updater-state", UpdateInfo>;
 
