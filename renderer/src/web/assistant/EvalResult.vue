@@ -152,6 +152,28 @@
         </div>
       </div>
 
+      <!-- M12: put this item into the slot of the build open in PoB -->
+      <div class="flex items-start gap-2">
+        <button
+          class="shrink-0 rounded bg-gray-700 px-2 hover:bg-gray-600 disabled:opacity-50"
+          :disabled="replaceState?.tone === 'pending'"
+          data-testid="replace-in-pob"
+          @click="emit('replace', slot.slot)"
+        >
+          替换进 PoB（{{ slot.label }}）
+        </button>
+        <span
+          v-if="replaceState"
+          class="text-xs"
+          :class="{
+            'text-gray-400': replaceState.tone === 'pending',
+            'text-green-400': replaceState.tone === 'ok',
+            'text-red-400': replaceState.tone === 'error',
+          }"
+          >{{ replaceState.message }}</span
+        >
+      </div>
+
       <table class="w-full">
         <tbody>
           <tr>
@@ -251,7 +273,7 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   (
-    e: "update:slot" | "update:amountText" | "update:currency",
+    e: "update:slot" | "update:amountText" | "update:currency" | "replace",
     value: string,
   ): void;
 }>();
@@ -273,6 +295,12 @@ watch(
 );
 
 const slot = computed<EvalSlot | undefined>(() => entrySlot(props.entry));
+// The replace outcome belongs to the slot it was for.
+const replaceState = computed(() =>
+  props.entry.replace?.slot === slot.value?.slot
+    ? props.entry.replace
+    : undefined,
+);
 const slotTabs = computed(() => result.value.slots.length > 1);
 const unrecognized = computed(() => result.value.item.unrecognized ?? []);
 const resists = computed(() => Object.values(slot.value!.resists));
