@@ -3,16 +3,16 @@
     <ui-checkbox class="mb-1" v-model="followGame">{{
       t(":follow_game")
     }}</ui-checkbox>
-    <div class="italic text-gray-500 mb-4">
+    <div class="mb-4 italic text-gray-500">
       {{ t(":follow_game_hint") }}
     </div>
     <div class="mb-4" v-if="realm === 'pc-tencent'">
-      <div class="flex-1 mb-1">{{ t(":language") }}</div>
+      <div class="mb-1 flex-1">{{ t(":language") }}</div>
       <div class="italic text-gray-500">{{ t(":tencent_language_hint") }}</div>
     </div>
     <div class="mb-4" v-else>
-      <div class="flex-1 mb-1">{{ t(":language") }}</div>
-      <select v-model="language" class="p-1 rounded bg-gray-700 w-24">
+      <div class="mb-1 flex-1">{{ t(":language") }}</div>
+      <select v-model="language" class="w-24 rounded bg-gray-700 p-1">
         <option value="en">English</option>
         <option value="ru">Русский</option>
         <option value="cmn-Hant">正體中文</option>
@@ -26,14 +26,14 @@
       </select>
     </div>
     <div class="mb-4" v-if="language !== 'en' && realm !== 'pc-tencent'">
-      <div class="flex-1 mb-1">{{ t(":preferred_trade_site") }}</div>
-      <select v-model="preferredTradeSite" class="p-1 rounded bg-gray-700 w-24">
+      <div class="mb-1 flex-1">{{ t(":preferred_trade_site") }}</div>
+      <select v-model="preferredTradeSite" class="w-24 rounded bg-gray-700 p-1">
         <option value="default">{{ tradeUrl }}</option>
         <option value="www">www.pathofexile.com</option>
       </select>
     </div>
     <div class="mb-4" v-if="language === 'cmn-Hant' || realm === 'pc-tencent'">
-      <div class="flex-1 mb-1">{{ t("realm") }}</div>
+      <div class="mb-1 flex-1">{{ t("realm") }}</div>
       <div class="flex gap-x-4">
         <ui-radio v-model="realm" value="pc-ggg">{{
           t("realm_intl")
@@ -47,8 +47,8 @@
       </div>
     </div>
     <div class="mb-4" v-if="realm === 'pc-tencent'">
-      <div class="flex-1 mb-1">{{ t(":tencent_login") }}</div>
-      <div class="flex gap-x-2 mb-1">
+      <div class="mb-1 flex-1">{{ t(":tencent_login") }}</div>
+      <div class="mb-1 flex gap-x-2">
         <button class="btn" @click="tencentLogin">
           {{ t(":tencent_login_open") }}
         </button>

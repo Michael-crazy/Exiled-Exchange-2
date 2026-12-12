@@ -112,7 +112,7 @@
     <template #name>{{ t(":error") }}</template>
     <p v-if="loginRequired">{{ t(":tencent_login_required") }}</p>
     <p v-else>Error: {{ error }}</p>
-    <div v-if="error && errorFix" class="border p-1 rounded">
+    <div v-if="error && errorFix" class="rounded border p-1">
       {{ errorFix }}
     </div>
     <template #actions>

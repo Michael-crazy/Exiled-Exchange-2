@@ -1,7 +1,7 @@
 <template>
   <!-- Amount and currency are independent: typing keeps the currency,
        a currency button keeps the amount. -->
-  <div class="flex items-center gap-1 flex-wrap">
+  <div class="flex flex-wrap items-center gap-1">
     <input
       ref="amountInput"
       :value="amountText"
@@ -28,13 +28,13 @@
       <img
         v-if="icon(id)"
         :src="icon(id)!"
-        class="w-5 h-5 -my-1"
+        class="-my-1 h-5 w-5"
         alt=""
         @error="hideImage"
       />{{ currencyName(id) }}
     </button>
     <select
-      class="rounded px-1 max-w-[7rem]"
+      class="max-w-[7rem] rounded px-1"
       :class="
         COMMON_CURRENCIES.includes(currency)
           ? 'bg-gray-900 text-gray-400'
