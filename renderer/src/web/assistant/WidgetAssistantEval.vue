@@ -44,6 +44,7 @@
             @update:slot="state.entry.slot = $event"
             @update:amount-text="state.entry.amountText = $event"
             @update:currency="setCurrency(state.entry, $event)"
+            @replace="replaceInPob(state.entry, $event)"
           />
           <CompareList
             v-if="entries.length > 1"
@@ -122,6 +123,7 @@ import {
 } from "./price-value";
 import { tencentAutoRates } from "./tencent-auto-rates";
 import { WEB_PREVIEW_RESEND_MS, webPreviewParams } from "./web-preview";
+import { replaceOutcome, replaceParams } from "./replace-in-pob";
 
 const props = defineProps<{
   config: AssistantEvalWidget;
@@ -192,6 +194,34 @@ function addToPob(text: string) {
       },
     },
   });
+}
+
+// ---- M12: replace the item in a slot of the build open in PoB ----
+// Pending requests by id; the overlay stays as it is while PoB answers.
+const replaceRequests = new Map<string, Entry>();
+
+function replaceInPob(entry: Entry, slotName: string) {
+  const params = replaceParams(
+    entry,
+    slotName,
+    detectedGame.value?.language ?? null,
+  );
+  if (!params) return;
+  const id = `replace-${Date.now()}-${++requestSeq}`;
+  replaceRequests.set(id, entry);
+  entry.replace = { slot: slotName, tone: "pending", message: "正在替换…" };
+  Host.sendEvent({
+    name: "CLIENT->MAIN::assistant-request",
+    payload: { id, method: "replace-in-pob", params },
+  });
+  setTimeout(() => {
+    if (!replaceRequests.delete(id)) return;
+    entry.replace = {
+      slot: slotName,
+      tone: "error",
+      message: "助手没有收到后端的结果，请到 PoB 里查看是否已替换。",
+    };
+  }, WATCHDOG_MS);
 }
 
 const realm = computed(() => detectedGame.value?.realm ?? AppConfig().realm);
@@ -475,6 +505,12 @@ Host.onEvent("MAIN->CLIENT::item-text-failed", (e) => {
 });
 
 Host.onEvent("MAIN->CLIENT::assistant-response", (e) => {
+  const replaced = replaceRequests.get(e.id);
+  if (replaced) {
+    replaceRequests.delete(e.id);
+    replaced.replace = replaceOutcome(replaced.replace?.slot ?? "", e);
+    return;
+  }
   if (!requestId || e.id !== requestId) return;
   if (state.value.kind === "notice") {
     const result = e.result as { message?: string } | undefined;

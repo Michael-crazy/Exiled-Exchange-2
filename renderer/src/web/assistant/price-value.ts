@@ -178,6 +178,15 @@ export interface Entry {
   fromNote: boolean;
   amountText: string;
   currency: string;
+  // M12: the last "replace in PoB" for this item, shown under its slot.
+  replace?: ReplaceState;
+}
+
+// M12: outcome of putting the item into a slot of the build open in PoB.
+export interface ReplaceState {
+  slot: string;
+  tone: "pending" | "ok" | "error";
+  message: string;
 }
 
 export function entrySlot(entry: Entry): EvalSlot | undefined {
