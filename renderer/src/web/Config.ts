@@ -204,7 +204,7 @@ export interface Config {
 }
 
 export const defaultConfig = (): Config => ({
-  configVersion: 41,
+  configVersion: 42,
   overlayKey: "Shift + Space",
   overlayBackground: "rgba(129, 139, 149, 0.15)",
   overlayBackgroundClose: true,
@@ -805,6 +805,19 @@ function upgradeConfig(_config: Config): Config {
   }
 
   if (config.configVersion < 41) {
+    // Upstream v0.16.5 numbers this step 36, which the PoE2 assistant already used: the item-check
+    // FilterBlade hotkey.
+    const itemCheck = config.widgets.find(
+      (w) => w.wmType === "item-check",
+    ) as ItemCheckWidget;
+    if (itemCheck && itemCheck.filterBladeKey === undefined) {
+      itemCheck.filterBladeKey = null;
+    }
+
+    config.configVersion = 41;
+  }
+
+  if (config.configVersion < 42) {
     // Upstream v1.0.102 numbers this step 37, which the PoE2 assistant already used: show the
     // item check in the price check window.
     const priceCheck = config.widgets.find(
@@ -814,7 +827,7 @@ function upgradeConfig(_config: Config): Config {
       priceCheck.showItemCheck = true;
     }
 
-    config.configVersion = 41;
+    config.configVersion = 42;
   }
 
   /* eslint-enable */
