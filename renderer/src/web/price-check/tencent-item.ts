@@ -23,8 +23,7 @@ export async function translateTencentItem(
       listener.abort();
       clearTimeout(timer);
       const result = e.result as
-        | { text?: string; names?: Array<[string, string]> }
-        | undefined;
+        { text?: string; names?: Array<[string, string]> } | undefined;
       if (e.error) {
         resolve({ error: e.error.message });
       } else if (!result?.text) {

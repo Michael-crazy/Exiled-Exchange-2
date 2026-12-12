@@ -3,19 +3,19 @@
        the side of the screen where the item was. -->
   <div
     style="top: 0; left: 0; height: 100%; width: 100%; position: absolute"
-    class="flex pointer-events-none"
+    class="pointer-events-none flex"
     :class="side === 'stash' ? 'flex-row' : 'flex-row-reverse'"
   >
     <div class="shrink-0" style="width: var(--game-panel)"></div>
     <div
-      class="shrink-0 flex flex-col text-gray-200 pointer-events-auto self-start"
+      class="pointer-events-auto flex shrink-0 flex-col self-start text-gray-200"
       style="width: 28.75rem; max-height: 100%"
     >
       <AppTitleBar
         :title="`${state.kind === 'notice' ? '加入 PoB' : '装备评估'} · ${gameLabel}`"
         @close="close"
       />
-      <div class="bg-gray-800 p-3 text-sm overflow-y-auto min-h-0">
+      <div class="min-h-0 overflow-y-auto bg-gray-800 p-3 text-sm">
         <div v-if="state.kind === 'waiting'" class="text-gray-400">评估中…</div>
         <div
           v-else-if="state.kind === 'notice'"
@@ -31,7 +31,7 @@
         <ui-error-box v-else-if="state.kind === 'error'">
           <template #name>无法评估</template>
           <p>{{ state.message }}</p>
-          <p class="text-gray-500 text-xs">{{ state.code }}</p>
+          <p class="text-xs text-gray-500">{{ state.code }}</p>
         </ui-error-box>
         <template v-else>
           <EvalResultView

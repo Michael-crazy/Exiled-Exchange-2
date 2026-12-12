@@ -10,13 +10,13 @@
         清空其他
       </button>
     </div>
-    <table class="w-full text-xs mt-1">
+    <table class="mt-1 w-full text-xs">
       <thead>
         <tr class="text-gray-500">
-          <th class="text-left font-normal whitespace-nowrap">装备</th>
-          <th class="text-right font-normal pl-1 whitespace-nowrap">价格</th>
-          <th class="text-right font-normal pl-1 whitespace-nowrap">DPS</th>
-          <th class="text-right font-normal pl-1 whitespace-nowrap">
+          <th class="whitespace-nowrap text-left font-normal">装备</th>
+          <th class="whitespace-nowrap pl-1 text-right font-normal">价格</th>
+          <th class="whitespace-nowrap pl-1 text-right font-normal">DPS</th>
+          <th class="whitespace-nowrap pl-1 text-right font-normal">
             有效生命
           </th>
         </tr>
@@ -29,7 +29,7 @@
           :class="row.entry === current ? 'bg-gray-900' : ''"
           @click="emit('select', row.entry)"
         >
-          <td class="truncate max-w-0 w-full py-0.5" :title="row.name">
+          <td class="w-full max-w-0 truncate py-0.5" :title="row.name">
             <span
               :class="row.entry === current ? 'text-gray-100' : 'text-gray-300'"
               >{{ row.name }}</span
@@ -38,7 +38,7 @@
               · {{ row.slotLabel }}</span
             >
           </td>
-          <td class="text-right whitespace-nowrap pl-1 text-yellow-300">
+          <td class="whitespace-nowrap pl-1 text-right text-yellow-300">
             {{ row.price }}
             <div
               v-if="row.cheap"
@@ -49,13 +49,13 @@
             </div>
           </td>
           <td
-            class="text-right whitespace-nowrap pl-1"
+            class="whitespace-nowrap pl-1 text-right"
             :class="cellClass(row, 'dpsPercent', bestDps)"
           >
             {{ cellText(row, "dpsPercent") }}
           </td>
           <td
-            class="text-right whitespace-nowrap pl-1"
+            class="whitespace-nowrap pl-1 text-right"
             :class="cellClass(row, 'ehp', bestEhp)"
           >
             {{ cellText(row, "ehp") }}

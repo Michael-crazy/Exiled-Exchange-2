@@ -20,7 +20,7 @@
       >
         {{ result.item.base_name }}
       </div>
-      <div class="text-gray-500 text-xs mt-1">
+      <div class="mt-1 text-xs text-gray-500">
         BD {{ result.build?.name || "未命名" }} · 主技能
         {{ result.skill.main_skill_name || "未设置" }} ·
         <template v-if="result.skill.dps_source === 'minion'"
@@ -37,7 +37,7 @@
       </div>
       <div
         v-if="(result.build?.corrected_lines ?? 0) > 0"
-        class="text-gray-500 text-xs"
+        class="text-xs text-gray-500"
       >
         已自动纠正 BD 中 {{ result.build!.corrected_lines }} 行抗性写法
       </div>
@@ -62,7 +62,7 @@
         />
         有 {{ unrecognized.length }} 行词缀未识别，结果可能不完整
       </button>
-      <ul v-if="showUnrecognized" class="mt-1 pl-5 text-gray-400 text-xs">
+      <ul v-if="showUnrecognized" class="mt-1 pl-5 text-xs text-gray-400">
         <li v-for="line of unrecognized" :key="line.line">
           {{ line.text }}
         </li>
@@ -73,7 +73,7 @@
       这件装备不能装到当前 BD 的任何槽位。
     </div>
     <template v-else>
-      <div class="rounded px-2 py-1 bg-gray-900" :class="trendClass(slotTrend)">
+      <div class="rounded bg-gray-900 px-2 py-1" :class="trendClass(slotTrend)">
         {{ slot.summary }}
       </div>
 
@@ -113,7 +113,7 @@
         }}</span>
         <div
           v-if="value.value && value.price && value.price.currency !== base"
-          class="text-gray-500 text-xs"
+          class="text-xs text-gray-500"
         >
           {{ amountLabel(value.price.amount) }}
           {{ currencyName(value.price.currency) }} 约合
@@ -127,7 +127,7 @@
         <button
           v-for="s of result.slots"
           :key="s.slot"
-          class="px-2 rounded"
+          class="rounded px-2"
           :class="
             s.slot === slot.slot
               ? 'bg-gray-600 text-gray-100'
@@ -155,9 +155,9 @@
       <table class="w-full">
         <tbody>
           <tr>
-            <td class="text-gray-400 pr-2">DPS</td>
+            <td class="pr-2 text-gray-400">DPS</td>
             <td class="text-right">{{ num(slot.dps.after) }}</td>
-            <td class="text-right pl-2" :class="trendClass(dpsTrend)">
+            <td class="pl-2 text-right" :class="trendClass(dpsTrend)">
               {{ arrow(dpsTrend) }} {{ signed(slot.dps.absolute) }}
               <template v-if="slot.dps.percent !== null"
                 >（{{ slot.dps.percent > 0 ? "+" : ""
@@ -166,10 +166,10 @@
             </td>
           </tr>
           <tr v-for="m of METRICS" :key="m.key">
-            <td class="text-gray-400 pr-2">{{ m.label }}</td>
+            <td class="pr-2 text-gray-400">{{ m.label }}</td>
             <td class="text-right">{{ num(after(m.key)) }}</td>
             <td
-              class="text-right pl-2"
+              class="pl-2 text-right"
               :class="trendClass(trend(slot.delta[m.key]))"
             >
               {{ arrow(trend(slot.delta[m.key])) }}
@@ -177,11 +177,11 @@
             </td>
           </tr>
           <tr v-for="r of resists" :key="r.label">
-            <td class="text-gray-400 pr-2">{{ r.label }}</td>
+            <td class="pr-2 text-gray-400">{{ r.label }}</td>
             <td class="text-right">
               {{ r.value }}%<span class="text-gray-500"> / {{ r.max }}%</span>
             </td>
-            <td class="text-right pl-2" :class="trendClass(trend(r.change))">
+            <td class="pl-2 text-right" :class="trendClass(trend(r.change))">
               {{ arrow(trend(r.change)) }} {{ signed(r.change) }}
               <span v-if="r.overcap > 0" class="text-gray-400"
                 >（溢出 {{ r.overcap }}）</span

@@ -39,11 +39,7 @@ export function tradeName(name: string) {
 let loginNeeded = false;
 
 type LoginState =
-  | "refreshed"
-  | "closed"
-  | "logged-out"
-  | "logged-in"
-  | "expired";
+  "refreshed" | "closed" | "logged-out" | "logged-in" | "expired";
 
 function waitForLogin(...states: LoginState[]) {
   return new Promise<void>((resolve) => {
