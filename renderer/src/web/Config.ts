@@ -204,7 +204,7 @@ export interface Config {
 }
 
 export const defaultConfig = (): Config => ({
-  configVersion: 40,
+  configVersion: 41,
   overlayKey: "Shift + Space",
   overlayBackground: "rgba(129, 139, 149, 0.15)",
   overlayBackgroundClose: true,
@@ -802,6 +802,19 @@ function upgradeConfig(_config: Config): Config {
     }
 
     config.configVersion = 40;
+  }
+
+  if (config.configVersion < 41) {
+    // Upstream v0.16.5 numbers this step 36, which the PoE2 assistant already used: the item-check
+    // FilterBlade hotkey.
+    const itemCheck = config.widgets.find(
+      (w) => w.wmType === "item-check",
+    ) as ItemCheckWidget;
+    if (itemCheck && itemCheck.filterBladeKey === undefined) {
+      itemCheck.filterBladeKey = null;
+    }
+
+    config.configVersion = 41;
   }
   /* eslint-enable */
 
