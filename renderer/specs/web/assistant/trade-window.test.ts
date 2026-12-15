@@ -43,6 +43,19 @@ describe("trade window rules", () => {
     expect(isTradePage("https://poe.game.qq.com/trade2x", tencent)).toBe(false);
     expect(isTradePage("https://poe.game.qq.com/trade2", ggg)).toBe(false);
     expect(isTradePage("http://www.pathofexile.com/trade2", ggg)).toBe(false);
+    // pathofexile2.com/trade (poe-trade2text 1.3.3) is the same site.
+    expect(isTradePage("https://pathofexile2.com/trade", ggg)).toBe(true);
+    expect(
+      isTradePage("https://www.pathofexile2.com/trade/search/poe2/x", ggg),
+    ).toBe(true);
+    expect(isTradePage("https://pathofexile2.com/trade2", ggg)).toBe(true);
+    expect(isTradePage("https://pathofexile2.com/login", ggg)).toBe(false);
+    expect(isTradePage("https://pathofexile2.com/trader", ggg)).toBe(false);
+    expect(isTradePage("https://www.pathofexile.com/trade", ggg)).toBe(false);
+    expect(isTradePage("https://pathofexile2.com.evil.com/trade", ggg)).toBe(
+      false,
+    );
+    expect(isTradePage("https://pathofexile2.com/trade", tencent)).toBe(false);
     expect(
       isTradePage("https://www.pathofexile.com.evil.com/trade2", ggg),
     ).toBe(false);
@@ -56,6 +69,10 @@ describe("trade window rules", () => {
     expect(
       staysInWindow("https://challenges.cloudflare.com/turnstile", ggg),
     ).toBe(true);
+    expect(staysInWindow("https://pathofexile2.com/login", ggg)).toBe(true);
+    expect(staysInWindow("https://pathofexile2.com/trade", tencent)).toBe(
+      false,
+    );
     expect(staysInWindow("https://poe.ninja/poe2", ggg)).toBe(false);
     expect(staysInWindow("https://qq.com.evil.com/", tencent)).toBe(false);
     expect(staysInWindow("javascript:alert(1)", ggg)).toBe(false);

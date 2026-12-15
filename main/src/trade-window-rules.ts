@@ -21,6 +21,10 @@ export interface TradeSite {
   // Tencent login of the price check and PoB's Trader (TencentLogin.ts).
   partition: string | null;
   title: string;
+  // Other hosts of the same site where the trade pages are /trade or /trade2
+  // (pathofexile2.com/trade, poe-trade2text 1.3.3); the window may show them
+  // and the page script runs there too.
+  otherHosts: string[];
 }
 
 export const TRADE_SITES: Record<TradeRealm, TradeSite> = {
@@ -31,6 +35,7 @@ export const TRADE_SITES: Record<TradeRealm, TradeSite> = {
     // Cloudflare's check and the GGG login stay here between starts.
     partition: "persist:trade-ggg",
     title: "PoE2 助手 · 国际服市集（每条结果旁显示试算）",
+    otherHosts: ["pathofexile2.com", "www.pathofexile2.com"],
   },
   "pc-tencent": {
     realm: "pc-tencent",
@@ -38,6 +43,7 @@ export const TRADE_SITES: Record<TradeRealm, TradeSite> = {
     url: "https://poe.game.qq.com/trade2",
     partition: null,
     title: "PoE2 助手 · 国服市集（每条结果旁显示试算）",
+    otherHosts: [],
   },
 };
 
@@ -61,14 +67,14 @@ function parse(url: string): URL | null {
   }
 }
 
-// A trade2 page of the window's own site, where the page script runs.
+// A trade page of the window's own site, where the page script runs:
+// /trade2 on the main host, /trade or /trade2 on the site's other hosts.
 export function isTradePage(url: string, site: TradeSite): boolean {
   const u = parse(url);
+  if (u === null || u.protocol !== "https:") return false;
+  if (u.host === site.host) return /^\/trade2(\/|$)/.test(u.pathname);
   return (
-    u !== null &&
-    u.protocol === "https:" &&
-    u.host === site.host &&
-    /^\/trade2(\/|$)/.test(u.pathname)
+    site.otherHosts.includes(u.host) && /^\/trade2?(\/|$)/.test(u.pathname)
   );
 }
 
@@ -77,7 +83,7 @@ export function isTradePage(url: string, site: TradeSite): boolean {
 export function staysInWindow(url: string, site: TradeSite): boolean {
   const u = parse(url);
   if (!u || u.protocol !== "https:") return false;
-  if (u.host === site.host) return true;
+  if (u.host === site.host || site.otherHosts.includes(u.host)) return true;
   if (site.realm === "pc-tencent") {
     return (
       u.host === "qq.com" ||
@@ -89,6 +95,8 @@ export function staysInWindow(url: string, site: TradeSite): boolean {
   return (
     u.host === "pathofexile.com" ||
     u.host.endsWith(".pathofexile.com") ||
+    u.host === "pathofexile2.com" ||
+    u.host.endsWith(".pathofexile2.com") ||
     u.host === "challenges.cloudflare.com"
   );
 }
