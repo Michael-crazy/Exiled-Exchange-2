@@ -176,7 +176,10 @@
     "armour_buckler": "轻盾",
     "weapon_talisman": "魔符",
     "map_tablet": "碑牌",
-    "armour_focus": "法器2"
+    "armour_focus": "法器2",
+    "armour_towershield": "塔盾",
+    "armour_crestshield": "纹章盾",
+    "armour_targe": "圆盾"
   },
   "filters": {
     "selected_some": "已选择：{0}/{1}，属性",
@@ -233,7 +236,9 @@
     "tag_skill": "技能",
     "tag_mutated": "污染的",
     "fill_rune_iron": "镶嵌满锻铁符文",
-    "hide_total_all_res": "相比总抗性只增加一点，除非数值很高"
+    "hide_total_all_res": "相比总抗性只增加一点，除非数值很高",
+    "hide_not_cannon": "这不是特拉珊火炮",
+    "tag_not": "非"
   },
   "online_filter": {
     "offline_toggle": "离线 & 在线",
@@ -456,7 +461,8 @@
     "remember_listing_note": "一般不需要开启，只给清楚自己在做什么的人用。",
     "show_volume": "显示通货兑换每小时成交量：",
     "warn_advanced": "高级设置，没有遇到问题时不要改",
-    "initial_delay": "首次读取剪贴板的延迟（按下复制快捷键之后）"
+    "initial_delay": "首次读取剪贴板的延迟（按下复制快捷键之后）",
+    "show_item_check_links": "显示物品检查链接"
   },
   "poe2_new": {
     "beta_warning": "这是 POE2 的测试版，某些功能可能无法正常运作。",
